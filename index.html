@@ -1,0 +1,79 @@
+ index.html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4fa;color:#242333;font-family:Arial,sans-serif}
+header{padding:25px;background:white;font-size:25px;font-weight:bold;color:#6558e8}
+main{max-width:650px;margin:25px auto;padding:15px}
+h2{font-size:23px}
+.people,.chat{background:white;border-radius:18px;padding:18px;margin-bottom:18px}
+.person{padding:15px;border-bottom:1px solid #eee;cursor:pointer}
+.person:last-child{border:0}
+.dot{color:#25bb81;font-size:12px}
+#messages{height:45vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.msg{background:#eeeafa;padding:12px 16px;border-radius:15px;max-width:80%;align-self:flex-start;overflow-wrap:anywhere}
+.mine{background:#6558e8;color:white;align-self:flex-end}
+input{padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px;min-width:0}
+button{background:#6558e8;color:white;border:0;padding:14px;border-radius:12px;font-weight:bold}
+form{display:flex;gap:8px;margin-top:15px}
+form input{flex:1}
+small{color:#888}
+</style>
+</head>
+<body>
+<header>LUMA ✦</header>
+<main>
+<h2>Сообщения</h2>
+<div class="people" id="people">
+<div class="person" onclick="openChat('Алекс')">🟣 Алекс <span class="dot">● онлайн</span></div>
+<div class="person" onclick="openChat('Мария')">🌸 Мария <span class="dot">● онлайн</span></div>
+<div class="person" onclick="openChat('Даня')">🔵 Даня <small>не в сети</small></div>
+</div>
+<div class="chat">
+<h2 id="name">Выбери собеседника</h2>
+<div id="status"><small>Личные переписки LUMA</small></div>
+<div id="messages"></div>
+<form onsubmit="send(event)">
+<input id="message" placeholder="Написать сообщение..." autocomplete="off">
+<button>➤</button>
+</form>
+</div>
+</main>
+<script>
+let current='';
+let data={};
+function openChat(name){
+current=name;
+document.getElementById('name').textContent=name;
+render();
+}
+function render(){
+let box=document.getElementById('messages');
+box.innerHTML='';
+(data[current]||[]).forEach(m=>{
+let d=document.createElement('div');
+d.className='msg'+(m.mine?' mine':'');
+d.textContent=m.text;
+box.appendChild(d);
+});
+box.scrollTop=box.scrollHeight;
+}
+function send(e){
+e.preventDefault();
+let input=document.getElementById('message');
+let text=input.value.trim();
+if(!text||!current)return;
+(data[current]??=[]).push({text:text,mine:true});
+localStorage.setItem('luma',JSON.stringify(data));
+input.value='';
+render();
+}
+data=JSON.parse(localStorage.getItem('luma')||'{}');
+</script>
+</body>
+</html>
